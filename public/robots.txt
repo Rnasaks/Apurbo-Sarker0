@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rnasaks0.vercel.app/sitemap.xml
