@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://rnasaks0.vercel.app/sitemap.xml
+Disallow: /api/
+Sitemap: https://apurbo-sarker0-rnasaks-projects.vercel.app/sitemap.xml
