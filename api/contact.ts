@@ -2,7 +2,7 @@ import type {VercelRequest,VercelResponse} from '@vercel/node';
 import {createTransport} from 'nodemailer';
 const attempts=new Map<string,{count:number;reset:number}>();
 const clean=(value:unknown,max:number)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
-const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c));
+const escapeHtml=(s:string)=>{const map:Record<string,string>={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return s.replace(/[&<>"']/g,c=>map[c]||c)};
 export const config={api:{bodyParser:{sizeLimit:'8kb'}}};
 export default async function handler(req:VercelRequest,res:VercelResponse){res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});const originHeader=req.headers.origin;const hostHeader=req.headers.host;const origin=Array.isArray(originHeader)?originHeader[0]:originHeader;const host=Array.isArray(hostHeader)?hostHeader[0]:hostHeader;if(origin&&host){try{if(new URL(origin).host!==host)return res.status(403).json({error:'Request origin rejected'});}catch{return res.status(403).json({error:'Invalid request origin'});}}
 const forwarded=req.headers['x-forwarded-for'];const ip=String(Array.isArray(forwarded)?forwarded[0]:forwarded||'unknown').split(',')[0].trim();const now=Date.now();const entry=attempts.get(ip);if(entry&&entry.reset>now&&entry.count>=4){res.setHeader('Retry-After',String(Math.ceil((entry.reset-now)/1000)));return res.status(429).json({error:'Too many messages. Please try again later.'});}if(!entry||entry.reset<=now)attempts.set(ip,{count:1,reset:now+15*60*1000});else entry.count++;
