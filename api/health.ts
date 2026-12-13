@@ -1,0 +1,2 @@
+import type {VercelRequest,VercelResponse} from '@vercel/node';
+export default function handler(req:VercelRequest,res:VercelResponse){res.setHeader('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).json({ok:false,error:'Method not allowed'});const required=['SMTP_HOST','SMTP_USER','SMTP_PASS','CONTACT_TO'];const emailConfigured=required.every(k=>Boolean(process.env[k]));return res.status(200).json({ok:true,service:'rnasaks-api',version:'1.0.0',emailConfigured,features:{githubProxy:true,contactEndpoint:true},timestamp:new Date().toISOString()})}
